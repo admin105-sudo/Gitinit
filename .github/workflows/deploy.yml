@@ -1,35 +1,36 @@
-name: GreenBasket Deploy
- 
+name: Static Website Validation
+
 on:
   push:
     branches:
       - main
- 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
- 
+
 jobs:
-  deploy:
+  validate:
     runs-on: ubuntu-latest
- 
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
- 
+
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
- 
-      - name: Setup GitHub Pages
-        uses: actions/configure-pages@v5
- 
-      - name: Upload Artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
- 
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+
+      - name: Validate Required Files
+        run: |
+          if [ ! -f index.html ]; then
+            echo "index.html not found"
+            exit 1
+          fi
+
+          if [ ! -f style.css ]; then
+            echo "style.css not found"
+            exit 1
+          fi
+
+          if [ ! -f script.js ]; then
+            echo "script.js not found"
+            exit 1
+          fi
+
+          echo "All required website files exist"
+
+      - name: Website Validation Successful
+        run: echo "Static website validation completed successfully"
